@@ -1,0 +1,24 @@
+{
+  "name": "SMSHarbor Transactional Send",
+  "nodes": [
+    {
+      "name": "SMSHarbor Send",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_SMSHARBOR_HOST/api/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer YOUR_SCOPED_API_KEY" },
+            { "name": "Idempotency-Key", "value": "n8n-{{$execution.id}}-{{$itemIndex}}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"recipient\":\"{{$json.phone}}\",\"body\":\"{{$json.message}}\",\"transport\":\"sms\"}"
+      }
+    }
+  ]
+}

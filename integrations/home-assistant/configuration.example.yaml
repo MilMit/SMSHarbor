@@ -1,0 +1,9 @@
+rest_command:
+  smsharbor_send:
+    url: "https://YOUR_SMSHARBOR_HOST/api/v1/messages"
+    method: POST
+    headers:
+      Authorization: "Bearer !secret smsharbor_api_key"
+      Content-Type: "application/json"
+      Idempotency-Key: "{{ now().timestamp() | int }}-{{ recipient }}"
+    payload: '{"recipient": "{{ recipient }}", "body": "{{ message }}", "transport": "sms"}'

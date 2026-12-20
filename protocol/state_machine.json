@@ -1,0 +1,87 @@
+{
+  "version": "1.0.0",
+  "states": [
+    "QUEUED",
+    "SCHEDULED",
+    "LEASED",
+    "ACCEPTED_BY_DEVICE",
+    "SENDING",
+    "SENT",
+    "DELIVERED",
+    "PARTIALLY_SENT",
+    "FAILED",
+    "RETRY_PENDING",
+    "UNKNOWN",
+    "EXPIRED",
+    "CANCELLED"
+  ],
+  "terminal_states": ["DELIVERED", "EXPIRED", "CANCELLED"],
+  "ambiguous_states": ["UNKNOWN", "PARTIALLY_SENT"],
+  "transitions": {
+    "QUEUED": {
+      "LEASED": ["server"],
+      "EXPIRED": ["server"],
+      "CANCELLED": ["client", "operator"]
+    },
+    "SCHEDULED": {
+      "QUEUED": ["server"],
+      "EXPIRED": ["server"],
+      "CANCELLED": ["client", "operator"]
+    },
+    "LEASED": {
+      "ACCEPTED_BY_DEVICE": ["device"],
+      "QUEUED": ["server"],
+      "UNKNOWN": ["server"],
+      "EXPIRED": ["server"],
+      "CANCELLED": ["client", "operator"]
+    },
+    "ACCEPTED_BY_DEVICE": {
+      "SENDING": ["device"],
+      "FAILED": ["device"],
+      "UNKNOWN": ["server", "device"],
+      "CANCELLED": ["operator"]
+    },
+    "SENDING": {
+      "SENT": ["device"],
+      "DELIVERED": ["device"],
+      "PARTIALLY_SENT": ["device"],
+      "FAILED": ["device"],
+      "UNKNOWN": ["server", "device"]
+    },
+    "SENT": {
+      "DELIVERED": ["device"],
+      "PARTIALLY_SENT": ["device"],
+      "FAILED": ["device"]
+    },
+    "PARTIALLY_SENT": {
+      "DELIVERED": ["operator", "device"],
+      "FAILED": ["operator"]
+    },
+    "FAILED": {
+      "RETRY_PENDING": ["server", "operator"],
+      "QUEUED": ["operator"]
+    },
+    "RETRY_PENDING": {
+      "QUEUED": ["server"],
+      "EXPIRED": ["server"],
+      "CANCELLED": ["client", "operator"]
+    },
+    "UNKNOWN": {
+      "SENT": ["device", "operator"],
+      "DELIVERED": ["device", "operator"],
+      "PARTIALLY_SENT": ["device", "operator"],
+      "FAILED": ["device", "operator"],
+      "CANCELLED": ["operator"]
+    },
+    "DELIVERED": {},
+    "EXPIRED": {},
+    "CANCELLED": {}
+  },
+  "rules": {
+    "lease_expiry_before_ack": "QUEUED",
+    "lease_expiry_after_ack": "UNKNOWN",
+    "auto_retry_allowed_from": ["FAILED"],
+    "auto_retry_forbidden_from": ["UNKNOWN", "PARTIALLY_SENT", "SENT", "DELIVERED", "CANCELLED", "EXPIRED"],
+    "cancel_allowed_from": ["QUEUED", "SCHEDULED", "LEASED", "RETRY_PENDING"]
+  }
+}

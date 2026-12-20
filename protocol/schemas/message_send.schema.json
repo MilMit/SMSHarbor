@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SendMessageRequest",
+  "type": "object",
+  "required": ["recipient", "body"],
+  "additionalProperties": false,
+  "properties": {
+    "recipient": { "type": "string", "minLength": 3, "maxLength": 32 },
+    "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "transport": { "type": "string", "enum": ["sms"], "default": "sms" },
+    "device_id": { "type": ["string", "null"] },
+    "sim_id": { "type": ["string", "null"] },
+    "client_reference": { "type": ["string", "null"], "maxLength": 128 },
+    "priority": { "type": "string", "enum": ["high", "normal", "low"], "default": "normal" },
+    "ttl_seconds": { "type": "integer", "minimum": 30, "maximum": 604800, "default": 86400 },
+    "scheduled_at": { "type": ["string", "null"], "format": "date-time" }
+  }
+}

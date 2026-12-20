@@ -1,0 +1,24 @@
+{
+  "canonical_hmac_example": {
+    "method": "POST",
+    "path": "/api/v1/devices/dev_01/heartbeat",
+    "timestamp": "1766232000",
+    "nonce": "nonce_abc123456",
+    "body": "{\"battery_pct\":85,\"charging\":true}",
+    "secret": "test_device_secret_do_not_use_in_prod",
+    "body_sha256": "e616301b86095838823f77836e3633981533f868724e401d21970745020f0c65",
+    "canonical_string": "POST\n/api/v1/devices/dev_01/heartbeat\n1766232000\nnonce_abc123456\ne616301b86095838823f77836e3633981533f868724e401d21970745020f0c65"
+  },
+  "phone_normalization_vectors": [
+    { "input": "09123456789", "region": "IR", "expected": "+989123456789" },
+    { "input": "00989123456789", "region": "IR", "expected": "+989123456789" },
+    { "input": "۰۹۱۲۳۴۵۶۷۸۹", "region": "IR", "expected": "+989123456789" },
+    { "input": "+98 912 345 6789", "region": "IR", "expected": "+989123456789" },
+    { "input": "9123456789", "region": "IR", "expected": "+989123456789" }
+  ],
+  "segmentation_vectors": [
+    { "text": "Hello SMSHarbor", "encoding": "GSM-7", "segments": 1 },
+    { "text": "سلام دنیای پیامک", "encoding": "UCS-2", "segments": 1 },
+    { "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "encoding": "GSM-7", "segments": 2 }
+  ]
+}

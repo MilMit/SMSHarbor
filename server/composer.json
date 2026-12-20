@@ -1,0 +1,17 @@
+{
+  "name": "smsharbor/server",
+  "description": "SMSHarbor Self-Hosted PHP SMS Gateway Server",
+  "type": "project",
+  "license": "Apache-2.0",
+  "require": {
+    "php": ">=8.2",
+    "ext-pdo": "*",
+    "ext-openssl": "*",
+    "ext-json": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "SMSHarbor\\\\Server\\\\": "src/"
+    }
+  }
+}

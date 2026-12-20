@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+if [ -f /Library/LaunchDaemons/io.smsharbor.gateway.daemon.plist ]; then
+    launchctl unload -w /Library/LaunchDaemons/io.smsharbor.gateway.daemon.plist || true
+fi
+# Never delete Messages database or owner archives
+exit 0

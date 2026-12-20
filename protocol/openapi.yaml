@@ -1,0 +1,330 @@
+openapi: 3.1.0
+info:
+  title: SMSHarbor REST API
+  version: 0.9.0-pre
+  description: >
+    Universal Self-Hosted SMS Gateway API for Android and jailbroken iOS.
+    All timestamps are UTC RFC 3339. HTTP 202 on POST /messages indicates QUEUED only, never delivered.
+  license:
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+servers:
+  - url: https://{host}/api/v1
+    variables:
+      host:
+        default: gateway.example.invalid
+security:
+  - BearerApiKey: []
+  - SessionCookie: []
+paths:
+  /health:
+    get:
+      summary: Public health check (no secrets leaked)
+      security: []
+      responses:
+        '200':
+          description: Service healthy
+  /messages:
+    post:
+      summary: Queue a transactional SMS
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 8
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+      responses:
+        '202':
+          description: Message queued (state=QUEUED)
+        '409':
+          description: Idempotency key reused with different canonical payload
+        '422':
+          description: Validation or policy error
+    get:
+      summary: List messages for authenticated tenant
+      responses:
+        '200':
+          description: Paginated message list
+  /messages/{id}:
+    get:
+      summary: Get message status and per-part outcomes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Message detail
+        '404':
+          description: Not found
+  /messages/{id}/cancel:
+    post:
+      summary: Cancel an unsent message
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Cancelled
+        '409':
+          description: Cannot cancel message already submitted to carrier
+  /messages/{id}/retry:
+    post:
+      summary: Safe-only retry for conclusively FAILED unsent message
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Re-queued
+        '409':
+          description: Forbidden for UNKNOWN or PARTIALLY_SENT
+  /messages/{id}/events:
+    get:
+      summary: Immutable message event timeline
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Events list
+  /devices:
+    get:
+      summary: List authorized devices
+      responses:
+        '200':
+          description: Device list
+  /devices/pair:
+    post:
+      summary: Complete device pairing with one-time token
+      security: []
+      responses:
+        '201':
+          description: Device paired with scoped credentials
+  /devices/{id}:
+    get:
+      summary: Get device details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Device object
+  /devices/{id}/sims:
+    get:
+      summary: List SIM cards for device
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: SIM list
+  /devices/{id}/health:
+    get:
+      summary: Device health engine report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Health report
+  /devices/{id}/heartbeat:
+    post:
+      summary: Signed device heartbeat
+      security:
+        - DeviceHmac: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Heartbeat recorded
+  /devices/{id}/jobs/claim:
+    post:
+      summary: Atomically claim leased jobs with fencing token
+      security:
+        - DeviceHmac: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Leased jobs
+  /devices/{id}/jobs/{jobId}/ack:
+    post:
+      summary: Acknowledge job after durable device journal write
+      security:
+        - DeviceHmac: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Accepted by device
+  /devices/{id}/jobs/{jobId}/renew:
+    post:
+      summary: Renew active lease
+      security:
+        - DeviceHmac: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Lease renewed
+  /devices/{id}/events:
+    post:
+      summary: Upload signed device delivery/inbound events
+      security:
+        - DeviceHmac: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '202':
+          description: Events reconciled
+  /devices/{id}/sync:
+    post:
+      summary: Incremental state sync
+      security:
+        - DeviceHmac: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Sync response
+  /devices/{id}/revoke:
+    post:
+      summary: Revoke device credentials immediately
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Revoked
+  /conversations:
+    get:
+      summary: List authorized conversations (never exposed to public site keys)
+      responses:
+        '200':
+          description: Conversations
+  /templates:
+    get:
+      summary: List message templates
+      responses:
+        '200':
+          description: Templates
+    post:
+      summary: Create message template
+      responses:
+        '201':
+          description: Created
+  /webhooks:
+    get:
+      summary: List webhooks
+      responses:
+        '200':
+          description: Webhooks
+    post:
+      summary: Register HTTPS webhook (SSRF-validated)
+      responses:
+        '201':
+          description: Created
+  /statistics:
+    get:
+      summary: Tenant queue and delivery statistics
+      responses:
+        '200':
+          description: Statistics
+components:
+  securitySchemes:
+    BearerApiKey:
+      type: http
+      scheme: bearer
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: smsharbor_session
+    DeviceHmac:
+      type: apiKey
+      in: header
+      name: X-SMSHarbor-Signature
+  schemas:
+    SendMessageRequest:
+      type: object
+      required: [recipient, body]
+      properties:
+        recipient:
+          type: string
+          description: E.164 or regional number (e.g., +989123456789)
+        body:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        transport:
+          type: string
+          enum: [sms]
+          default: sms
+        device_id:
+          type: string
+        sim_id:
+          type: string
+        client_reference:
+          type: string
+          maxLength: 128
+        priority:
+          type: string
+          enum: [high, normal, low]
+          default: normal
+        ttl_seconds:
+          type: integer
+          minimum: 30
+          maximum: 604800
+          default: 86400
+        scheduled_at:
+          type: string
+          format: date-time

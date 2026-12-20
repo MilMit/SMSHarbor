@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="SMSHarbor Logo">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1677D2"/>
+      <stop offset="100%" stop-color="#0FAEB8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="url(#bg)"/>
+  <path d="M124 164c0-26.5 21.5-48 48-48h168c26.5 0 48 21.5 48 48v116c0 26.5-21.5 48-48 48H222l-62 46v-46c-20.9-6.6-36-26-36-48V164z" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linejoin="round"/>
+  <path d="M174 226c24-24 58 24 82 0s58 24 82 0" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="364" cy="144" r="20" fill="#FBBF24"/>
+</svg>

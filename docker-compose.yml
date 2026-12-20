@@ -1,0 +1,23 @@
+services:
+  smsharbor-web:
+    image: php:8.2-apache
+    ports:
+      - "8080:80"
+    volumes:
+      - ./server:/var/www/html/server
+      - ./web-dashboard:/var/www/html/web-dashboard
+    environment:
+      APACHE_DOCUMENT_ROOT: /var/www/html/server/public
+    depends_on:
+      - smsharbor-db
+  smsharbor-db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: smsharbor
+      MYSQL_USER: smsharbor
+      MYSQL_PASSWORD: change_me_before_use
+      MYSQL_ROOT_PASSWORD: change_root_before_use
+    volumes:
+      - smsharbor_mysql:/var/lib/mysql
+volumes:
+  smsharbor_mysql:

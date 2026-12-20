@@ -1,0 +1,57 @@
+name: SMSHarbor CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php-and-wordpress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_sqlite, pdo_mysql, openssl, json
+      - run: find server web-dashboard integrations/wordpress -name '*.php' -exec php -l {} +
+      - run: php -d assert.exception=1 tests/server/test_server_integration.php
+
+  protocol-and-sdks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install pytest
+      - run: pytest -q tests/protocol/test_protocol_and_sdks.py
+      - run: node --test tests/sdk/test_js_sdk.mjs
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: |
+          cd android
+          gradle :common:testDebugUnitTest :gateway:assembleDebug :legacy:assembleDebug :manager:assembleDebug --no-daemon
+
+  ios-c-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - run: |
+          gcc -Wall -Wextra -Werror ios/gateway-core/sh_sms_reader.c ios/gateway-core/test_sms_reader.c -lsqlite3 -o /tmp/test_sms_reader
+          /tmp/test_sms_reader

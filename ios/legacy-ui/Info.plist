@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleDisplayName</key>
+    <string>SMSHarbor</string>
+    <key>CFBundleExecutable</key>
+    <string>SMSHarbor</string>
+    <key>CFBundleIdentifier</key>
+    <string>io.smsharbor.gateway</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>SMSHarbor</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.9.0</string>
+    <key>CFBundleVersion</key>
+    <string>900</string>
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+    <key>MinimumOSVersion</key>
+    <string>12.0</string>
+    <key>CFBundleIconFiles</key>
+    <array>
+        <string>Icon-60@2x.png</string>
+        <string>Icon-60@3x.png</string>
+    </array>
+    <key>NSCameraUsageDescription</key>
+    <string>Used to scan the SMSHarbor pairing QR code from your dashboard.</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>io.smsharbor.gateway</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>smsharbor</string>
+            </array>
+        </dict>
+    </array>
+    <key>UIDeviceFamily</key>
+    <array>
+        <integer>1</integer>
+    </array>
+</dict>
+</plist>

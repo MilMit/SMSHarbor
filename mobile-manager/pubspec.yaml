@@ -1,0 +1,17 @@
+name: smsharbor_manager
+description: SMSHarbor Cross-Platform Manager (Android, standard iOS, Windows, Linux, macOS)
+version: 0.9.0-pre
+publish_to: none
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

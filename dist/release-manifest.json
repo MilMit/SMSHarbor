@@ -1,0 +1,49 @@
+{
+  "product": "SMSHarbor",
+  "version": "0.9.0-pre",
+  "target_version": "1.0.0",
+  "release_ready": false,
+  "generated_at_utc": "2026-12-20T19:05:58.176100+00:00",
+  "artifacts": [
+    {
+      "name": "SMSHarbor-Gateway-Android-Legacy.apk",
+      "sha256": "8eee74435b758eafee82d89f607df574d51a33ed4f1a6faf0d36ba7df9d8352e",
+      "size_bytes": 3279272
+    },
+    {
+      "name": "SMSHarbor-Gateway-Android.apk",
+      "sha256": "9e5304fa7ab5ba9cc574c3f9cc2b780cc8ac722eab7eeea9f31f94947ccef908",
+      "size_bytes": 3639889
+    },
+    {
+      "name": "SMSHarbor-Gateway-SDKs.zip",
+      "sha256": "b52b417eaf17ea20145d93d29e0db36e285f24649c6a68280ebd53fa04bf40da",
+      "size_bytes": 18016
+    },
+    {
+      "name": "SMSHarbor-Gateway-Server.zip",
+      "sha256": "99723f93dcf65d9a3d911ede46b01e9d9b83a497b8eaa8089f44f62b161505dd",
+      "size_bytes": 203248
+    },
+    {
+      "name": "SMSHarbor-Gateway-WordPress.zip",
+      "sha256": "1950d51776707b41c498f5b9c8b64d6bcfecb2864c26e7bdc20c92f3330189cb",
+      "size_bytes": 7400
+    },
+    {
+      "name": "SMSHarbor-Gateway-iOS-Rootless.deb",
+      "sha256": "a8758f17505cf6617018772964ff50893e9bc53ebd3e98aeea79c88ea0dc32d2",
+      "size_bytes": 43918
+    },
+    {
+      "name": "SMSHarbor-Gateway-iOS12-Rootful.deb",
+      "sha256": "e3e79967087b8348fcb832805fb1aa59467a3863e85a6dbaa90d6468e22ddc88",
+      "size_bytes": 47420
+    },
+    {
+      "name": "SMSHarbor-Manager-Android.apk",
+      "sha256": "83885ebc883fba82be9db2138455a79f5150b3a89a59f64c7c7b2769ccba1309",
+      "size_bytes": 3210356
+    }
+  ]
+}

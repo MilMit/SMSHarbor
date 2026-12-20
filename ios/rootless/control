@@ -1,0 +1,9 @@
+Package: io.smsharbor.gateway
+Name: SMSHarbor Gateway (iOS 15+ Rootless)
+Version: 0.9.0-pre
+Architecture: iphoneos-arm64
+Description: Open-source self-hosted SMS gateway daemon for rootless jailbroken iOS 15+ (Dopamine/palera1n).
+Maintainer: MilMit
+Author: MilMit
+Section: Networking
+Depends: firmware (>= 15.0)

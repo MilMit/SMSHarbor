@@ -1,0 +1,128 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../src/Autoloader.php';
+
+use SMSHarbor\Server\Database\Connection;
+use SMSHarbor\Server\Database\Migrator;
+use SMSHarbor\Server\Webhook\OutboxDispatcher;
+
+$cmd = $argv[1] ?? 'help';
+$configPath = __DIR__ . '/../config/config.php';
+
+if ($cmd === 'doctor') {
+    echo "SMSHarbor Server Doctor\n";
+    echo "PHP Version: " . PHP_VERSION . (version_compare(PHP_VERSION, '8.2.0', '>=') ? " [OK]\n" : " [WARN <8.2]\n");
+    echo "PDO Drivers: " . implode(', ', PDO::getAvailableDrivers()) . "\n";
+    echo "OpenSSL: " . (extension_loaded('openssl') ? "OK\n" : "MISSING\n");
+    echo "Config: " . (is_file($configPath) ? "Present\n" : "Missing (run install.php)\n");
+    exit(0);
+}
+
+if (!is_file($configPath)) {
+    fwrite(STDERR, "Missing config/config.php\n");
+    exit(1);
+}
+
+$config = require $configPath;
+$pdo = Connection::make($config['db']);
+
+if ($cmd === 'migrate') {
+    $applied = Migrator::migrate($pdo, $config['db']['driver'], __DIR__ . '/../migrations');
+    echo "Applied migrations: " . (empty($applied) ? 'none' : implode(', ', $applied)) . "\n";
+    exit(0);
+}
+
+if ($cmd === 'backup') {
+    $out = $argv[2] ?? (__DIR__ . '/../storage/backups/backup-' . gmdate('Ymd-His') . '.sql');
+    if ($config['db']['driver'] === 'sqlite') {
+        copy($config['db']['sqlite_path'], $out);
+        echo "SQLite backup written to $out\n";
+        exit(0);
+    }
+    echo "For MySQL, run mysqldump --single-transaction into $out\n";
+    exit(0);
+}
+
+if ($cmd === 'outbox:dispatch') {
+    $dispatcher = new OutboxDispatcher(
+        $pdo,
+        (string) ($config['encryption_key_b64'] ?? ''),
+        (bool) ($config['security']['allow_private_webhooks'] ?? false)
+    );
+    $count = $dispatcher->dispatchBatch(25);
+    echo "Dispatched $count outbox events\n";
+    exit(0);
+}
+
+if ($cmd === 'outbox:retry') {
+    $dispatcher = new OutboxDispatcher(
+        $pdo,
+        (string) ($config['encryption_key_b64'] ?? ''),
+        (bool) ($config['security']['allow_private_webhooks'] ?? false)
+    );
+    $count = $dispatcher->retryFailedDeliveries(25);
+    echo "Retried $count failed webhook deliveries\n";
+    exit(0);
+}
+
+if ($cmd === 'retention') {
+    $now = gmdate('Y-m-d H:i:s');
+    $delNonces = $pdo->prepare('DELETE FROM nonce_records WHERE expires_at < :now');
+    $delNonces->execute([':now' => $now]);
+    $delIdem = $pdo->prepare('DELETE FROM idempotency_records WHERE expires_at < :now');
+    $delIdem->execute([':now' => $now]);
+    echo "Retention cleanup complete (expired nonces & idempotency records purged)\n";
+    exit(0);
+}
+
+if ($cmd === 'backup:encrypted') {
+    $pass = $argv[2] ?? '';
+    if (strlen($pass) < 12) {
+        fwrite(STDERR, "Passphrase (min 12 chars) required: smsharbor backup:encrypted <passphrase> [out_file]\n");
+        exit(1);
+    }
+    $out = $argv[3] ?? (__DIR__ . '/../storage/backups/smsharbor-' . gmdate('Ymd-His') . '.enc');
+    $keyB64 = base64_encode(hash('sha256', $pass, true));
+    $snapshot = json_encode([
+        'exported_at_utc' => gmdate('c'),
+        'tenants' => $pdo->query('SELECT * FROM tenants')->fetchAll(),
+        'devices' => $pdo->query('SELECT id, tenant_id, name, platform, os_version, profile_scope, status FROM devices')->fetchAll(),
+        'templates' => $pdo->query('SELECT * FROM templates')->fetchAll(),
+    ], JSON_UNESCAPED_UNICODE);
+    $enc = \SMSHarbor\Server\Support\Crypto::encrypt((string) $snapshot, $keyB64);
+    file_put_contents($out, $enc, LOCK_EX);
+    echo "Encrypted backup written to $out\n";
+    exit(0);
+}
+
+if ($cmd === 'audit:export') {
+    $rows = $pdo->query('SELECT id, tenant_id, actor_type, actor_id, action, resource_type, resource_id, created_at FROM audit_logs ORDER BY created_at DESC LIMIT 500')->fetchAll();
+    echo json_encode(['audit_logs' => $rows], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n";
+    exit(0);
+}
+
+if ($cmd === 'watchdog:check') {
+    $offlineSec = (int) ($config['queue']['heartbeat_offline_seconds'] ?? 180);
+    $cutoff = gmdate('Y-m-d H:i:s', time() - $offlineSec);
+    $st = $pdo->prepare("SELECT id, tenant_id, name, platform, last_seen_at FROM devices WHERE status = 'online' AND (last_seen_at IS NULL OR last_seen_at < :cut)");
+    $st->execute([':cut' => $cutoff]);
+    $stale = $st->fetchAll();
+    foreach ($stale as $d) {
+        $pdo->prepare("UPDATE devices SET status = 'offline' WHERE id = :id")->execute([':id' => $d['id']]);
+        $pdo->prepare('INSERT INTO transactional_outbox (id, tenant_id, event_type, payload_json, created_at) VALUES (:id, :t, :et, :pj, :ca)')
+            ->execute([
+                ':id' => \SMSHarbor\Server\Support\Uuid::v4(),
+                ':t' => $d['tenant_id'],
+                ':et' => 'device.offline',
+                ':pj' => json_encode(['device_id' => $d['id'], 'platform' => $d['platform'], 'last_seen_at' => $d['last_seen_at']]),
+                ':ca' => gmdate('Y-m-d H:i:s'),
+            ]);
+        \SMSHarbor\Server\Support\AdminNotifier::sendAlert($config, 'Gateway Offline', "Device {$d['name']} ({$d['platform']}) missed heartbeat.");
+    }
+    echo 'Watchdog checked: ' . count($stale) . " device(s) marked offline\n";
+    exit(0);
+}
+
+echo "Usage: smsharbor <doctor|migrate|backup|backup:encrypted|audit:export|watchdog:check|outbox:dispatch|outbox:retry|retention>\n";

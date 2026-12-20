@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+mkdir -p /var/mobile/Library/SMSHarbor /var/log/smsharbor /var/run/smsharbor
+chmod 0750 /var/mobile/Library/SMSHarbor
+chmod 0755 /var/log/smsharbor /var/run/smsharbor
+chown mobile:mobile /var/mobile/Library/SMSHarbor
+if [ -f /Library/LaunchDaemons/io.smsharbor.gateway.daemon.plist ]; then
+    chown root:wheel /Library/LaunchDaemons/io.smsharbor.gateway.daemon.plist /usr/bin/smsharbord 2>/dev/null || true
+    chmod 0644 /Library/LaunchDaemons/io.smsharbor.gateway.daemon.plist 2>/dev/null || true
+    chmod 0755 /usr/bin/smsharbord 2>/dev/null || true
+    launchctl unload -w /Library/LaunchDaemons/io.smsharbor.gateway.daemon.plist 2>/dev/null || true
+    launchctl load -w /Library/LaunchDaemons/io.smsharbor.gateway.daemon.plist || true
+fi
+if [ -d /Applications/SMSHarbor.app ]; then
+    uicache -p /Applications/SMSHarbor.app 2>/dev/null || uicache 2>/dev/null || true
+fi
+exit 0

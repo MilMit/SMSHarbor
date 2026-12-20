@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /api/
+Disallow: /install.php
+Disallow: /server/
+Disallow: /web-dashboard/
+Allow: /docs/

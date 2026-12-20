@@ -1,0 +1,61 @@
+{
+  "version": "0.9.0-pre",
+  "target_version": "1.0.0",
+  "release_ready": false,
+  "capabilities": [
+    {
+      "id": "REQ-SERVER-API",
+      "module": "server/",
+      "description": "PHP 8.2+ REST API /api/v1, idempotency, lease fencing, HMAC replay protection, SSRF guard",
+      "build_status": "BUILD_VERIFIED",
+      "test_status": "PASS",
+      "hardware_status": "NOT_APPLICABLE",
+      "evidence": "tests/server/test_server_integration.php + php -l"
+    },
+    {
+      "id": "REQ-ANDROID-GATEWAY",
+      "module": "android/gateway",
+      "description": "SMSHarborGatewayService, SmsManager multi-SIM, WorkManager recovery, Battery Wizard",
+      "build_status": "BUILD_VERIFIED",
+      "test_status": "PASS",
+      "hardware_status": "HARDWARE_PENDING",
+      "evidence": "Gradle :common:testDebugUnitTest + :gateway:assembleDebug (physical SIM send/receive pending)"
+    },
+    {
+      "id": "REQ-IOS12-DAEMON",
+      "module": "ios/",
+      "description": "smsharbord Objective-C/C daemon, read-only SQLite SMS isolation, rootful/rootless .deb",
+      "build_status": "BUILD_VERIFIED",
+      "test_status": "PASS_C_CORE_AND_MACHO",
+      "hardware_status": "HARDWARE_PENDING",
+      "evidence": "Xcode iPhoneOS26.5.sdk clang arm64 minos 12.0/15.0 + otool -L (no UIKit) + dpkg-deb + gcc C tests"
+    },
+    {
+      "id": "REQ-WORDPRESS-WOO",
+      "module": "integrations/wordpress",
+      "description": "WordPress + WooCommerce HPOS + outbound OTP + HMAC webhooks",
+      "build_status": "BUILD_VERIFIED",
+      "test_status": "LINT_PASS",
+      "hardware_status": "NOT_APPLICABLE",
+      "evidence": "php -l + dist/SMSHarbor-Gateway-WordPress.zip"
+    },
+    {
+      "id": "REQ-FLUTTER-MANAGER",
+      "module": "mobile-manager/",
+      "description": "Flutter cross-platform Manager (RTL/LTR, light/dark)",
+      "build_status": "SOURCE_ONLY",
+      "test_status": "BLOCKED",
+      "hardware_status": "BLOCKED",
+      "evidence": "Flutter SDK not installed on build host (Dart 3.7.3 present)"
+    },
+    {
+      "id": "REQ-SDKS-CLI",
+      "module": "sdk/, cli/",
+      "description": "PHP, Python, JS, Dart SDKs + smsharbor CLI",
+      "build_status": "BUILD_VERIFIED",
+      "test_status": "PASS",
+      "hardware_status": "NOT_APPLICABLE",
+      "evidence": "pytest + node --test + dist/SMSHarbor-Gateway-SDKs.zip"
+    }
+  ]
+}
